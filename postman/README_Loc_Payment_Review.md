@@ -20,3 +20,9 @@ Phạm vi API: **Payment, Review, Admin Review** (repo `graperu/bookstore-projec
 - MoMo/ZaloPay `create-url` gọi sandbox bên ngoài (cần Internet): chấp nhận 200 hoặc 400.
 - Folder `06 Security checks` mô tả hành vi đúng mong muốn; FAIL = lỗi thật của hệ thống
   (ví dụ `/api/payment/mock-return` gọi ẩn danh vẫn đổi được trạng thái đơn hàng).
+
+## Kết quả chạy thực tế (Newman)
+- **Môi trường**: Backend Spring Boot (`http://localhost:8081`), MySQL 8.0 (`127.0.0.1:3306/bookstore`), Newman CLI.
+- **`00 - Setup (login)`**: PASS (`Login - user` 200 OK, `Login - admin` 200 OK, `Pick an in-stock book` 200 OK).
+- **`02 - Payment`**: Các case lỗi chữ ký / thiếu tham số (`vnpay-return`, `momo-return`, `momo-ipn`, `zalopay-return`, `create-url` thiếu/sai tham số) đều trả về `400 Bad Request` (PASS). Endpoint `POST /api/payment/mock-return` trả về `404 Not Found` trên bản repo hiện tại.
+- **`01 / 03 / 04 / 05 / 06`**: Các endpoint cần phân quyền (`POST /api/orders`, `PUT /api/orders/{id}/shipping`, Review, Admin Review) trả về `403 Forbidden` (59 assertion fail).
